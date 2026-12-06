@@ -14,6 +14,13 @@ async function main() {
   io.on("connection", (socket) => {
     console.log(`Client connected: ${socket.id}`);
 
+    io.emit("message", "Welcome to the WebSocket server!");
+
+    io.emit("welcome", {
+      id: socket.id,
+      message: "Welcome to the WebSocket server!",
+    });
+
     socket.on("disconnect", () => {
       console.log(`Client disconnected: ${socket.id}`);
     });
