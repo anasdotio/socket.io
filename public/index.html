@@ -7,7 +7,14 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   </head>
   <body class="bg-zinc-900 text-white relative">
-    <div class="container">
+    <div class="container mx-auto max-w-3xl px-4 pt-8">
+      <header class="mb-4 flex items-center justify-between rounded-t-lg border-b border-zinc-700 bg-zinc-800 px-5 py-4">
+        <div>
+          <h1 class="text-lg font-semibold">WebSocket Chat</h1>
+          <p class="text-sm text-zinc-400">Live conversation</p>
+        </div>
+        <p class="typing-status min-h-5 text-sm text-indigo-300" aria-live="polite"></p>
+      </header>
       <div class="message-container"></div>
     </div>
 
@@ -21,9 +28,48 @@
     const socket = io();
 
     const messageContainer = document.querySelector(".message-container");
+    const messageInput = document.querySelector(".input");
+    const button = document.querySelector("button");
+    const typingStatus = document.querySelector(".typing-status");
+    let typingTimeout;
+    let typingStatusTimeout;
+
+    socket.on("chat-message", (data) => {
+      messageContainer.innerHTML += `<div class="bg-zinc-800 p-2 w-60 text-sm mx-auto rounded-md mb-2">Message: ${data.message} (from: ${data.id})</div>`;
+    });
+
+    button.addEventListener("click", () => {
+      const message = messageInput.value;
+      socket.emit("send-chat-message", message);
+      messageInput.value = "";
+    });
+
+    //messageInput.addEventListener("keypress", (e) => {
+    //  if (e.key === "Enter") {
+    //    const message = messageInput.value;
+    //    socket.emit("send-chat-message", message);
+    //    messageInput.value = "";
+    //  }
+    //});
+
+    // onchange event listener for the input field send typing message to the server
+    messageInput.addEventListener("input", () => {
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        socket.emit("typing", socket.id);
+      }, 300);
+    });
+
+    socket.on("typing", (data) => {
+      typingStatus.textContent = `User ${data} is typing...`;
+      clearTimeout(typingStatusTimeout);
+      typingStatusTimeout = setTimeout(() => {
+        typingStatus.textContent = "";
+      }, 2000);
+    });
 
     socket.on("welcome", (data) => {
-      messageContainer.innerHTML += `<div class="bg-zinc-800 p-2 rounded-md mb-2">Welcome: ${data.id}</div>`;
+      messageContainer.innerHTML += `<div class="bg-zinc-800 p-2 w-60 text-sm mx-auto rounded-md mb-2">Welcome: ${data.id}</div>`;
     });
   </script>
 </html>

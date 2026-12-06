@@ -21,6 +21,17 @@ async function main() {
       message: "Welcome to the WebSocket server!",
     });
 
+    socket.on("typing", (data) => {
+      socket.broadcast.emit("typing", data);
+    });
+
+    socket.on("send-chat-message", (message) => {
+      io.emit("chat-message", {
+        message,
+        id: socket.id,
+      });
+    });
+
     socket.on("disconnect", () => {
       console.log(`Client disconnected: ${socket.id}`);
     });
