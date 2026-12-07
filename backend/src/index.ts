@@ -9,7 +9,11 @@ async function main() {
 
   const port = process.env.PORT || 3000;
 
-  const io = new Server(server);
+  const io = new Server(server, {
+    cors: {
+      origin: "http://localhost:5173",
+    },
+  });
 
   io.on("connection", (socket) => {
     console.log(`Client connected: ${socket.id}`);
